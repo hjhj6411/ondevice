@@ -140,4 +140,4 @@ It was run on a Colab GPU runtime (TensorFlow 2.21, Keras 3). The fine-tuning ce
 
 ## Authors
 
-Hyunjun Cho, [teammate name] (University of Seoul)
+Hyunjun Cho, Dohyun Kim (University of Seoul)
