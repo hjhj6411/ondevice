@@ -24,25 +24,13 @@ Built as the term project for the On-Device AI course at the University of Seoul
 
 ## How it works
 
-```
-Acrylic plate (430 × 430 × 3 mm)
-   └ 3 piezo sensors ── 3 USB sound cards ── Raspberry Pi 4B ── LCD / LED
-                                               │
-                                               ├ band-pass 225–375 Hz, downsample to 1 kHz
-                                               ├ detect the onset and cut a 1 s window
-                                               ├ classify with a 1D CNN (average over 5 shifted windows)
-                                               └ show "?" when confidence is below 0.6
-```
+![System overview](assets/fig1_system.png)
 
-The signal is not converted into a spectrogram image. The waveform goes into the model as it is: a `1000 × 4` array holding one second at 1 kHz for each sensor channel. The channel of the missing right sensor is filled with zeros.
+Three piezo sensors under the plate feed three USB sound cards. The Pi filters the signal, detects the start of a gesture, cuts a one-second window and classifies it. When the confidence is below 0.6 it shows "?" instead of a guess.
 
-![From recording to model input](assets/preprocessing.png)
+![Preprocessing](assets/fig2_preprocessing.png)
 
-The figure shows how one left swipe becomes a model input. The regular pattern in the raw signal is 60 Hz mains hum, which disappears once only 225–375 Hz is kept. (Figure labels are in Korean.)
-
-![Model input for each gesture](assets/gesture_inputs.png)
-
-Model inputs for each gesture, drawn from real recordings on our plate.
+The signal is not converted into a spectrogram image. The waveform goes into the model as it is: a `1000 × 4` array holding one second at 1 kHz for each sensor channel. The channel of the missing right sensor is filled with zeros. The raw recording carries 60 Hz mains hum, which disappears once only 225–375 Hz is kept. (The waveforms in this figure are schematic, not measured data.)
 
 ## Data
 
@@ -60,6 +48,8 @@ Model inputs for each gesture, drawn from real recordings on our plate.
 
 ## Model and training
 
+![Model architecture](assets/fig3_model.png)
+
 | Layer | Setting | Output length |
 | --- | --- | --- |
 | Input | 1 s × 4 channels | 1000 |
@@ -72,6 +62,8 @@ Model inputs for each gesture, drawn from real recordings on our plate.
 Every convolution is followed by batch normalization and ReLU.
 
 Training has two stages.
+
+![Two-stage training](assets/fig4_training.png)
 
 1. **Pre-training.** The right-sensor channel of the public data is set to zero and the model learns the six gestures. Adam, learning rate 0.001, batch size 64, early stopping on validation loss. Validation accuracy 92.8%.
 2. **Fine-tuning.** The last layer is replaced with a 7-class layer and the model is trained again on our recordings: first the new layer only (learning rate 0.001, 40 epochs), then all layers (learning rate 0.0003, 120 epochs). Batch normalization statistics stay frozen.
